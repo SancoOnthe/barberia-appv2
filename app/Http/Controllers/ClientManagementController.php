@@ -15,6 +15,11 @@ class ClientManagementController extends Controller
         return view('admin.clients.index', compact('clients'));
     }
 
+    public function create()
+    {
+        return view('admin.clients.create');
+    }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -71,5 +76,12 @@ class ClientManagementController extends Controller
         $client = User::findOrFail($id);
         $client->delete();
         return back()->with('success', 'Cliente eliminado.');
+    }
+
+    public function edit($id)
+    {
+        // Asegúrate de importar App\Models\User al inicio
+        $client = \App\Models\User::findOrFail($id);
+        return view('admin.clients.edit', compact('client'));
     }
 }

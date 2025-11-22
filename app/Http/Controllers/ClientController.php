@@ -16,19 +16,28 @@ class ClientController extends Controller
     {
         $myId = Auth::id();
 
-        $appointments = Appointment::where('client_id', $myId)
+        // Citas futuras (próximas) — las mostramos en el dashboard del cliente
+        $upcomingAppointments = Appointment::where('client_id', $myId)
+                                   ->where('appointment_date', '>=', Carbon::now())
                                    ->with(['barber', 'service'])
-                                   ->orderBy('appointment_date', 'desc') // Las más nuevas primero
+                                   ->orderBy('appointment_date', 'asc')
                                    ->get();
 
-        return view('client.dashboard', compact('appointments'));
+        // Citas pasadas (historial) — opcional, por si queremos mostrarlas también
+        $pastAppointments = Appointment::where('client_id', $myId)
+                                   ->where('appointment_date', '<', Carbon::now())
+                                   ->with(['barber', 'service'])
+                                   ->orderBy('appointment_date', 'desc')
+                                   ->get();
+
+        return view('client.dashboard', compact('upcomingAppointments', 'pastAppointments'));
     }
 
     // 2. Formulario de Reserva
     public function create()
     {
-        $barbers = User::where('role', 'barber')->get();
-        $services = Service::all();
+        $barbers = User::where('role', 'barber')->where('activo', true)->get();
+        $services = Service::where('activo', true)->get();
 
         return view('client.create', compact('barbers', 'services'));
     }
@@ -70,5 +79,34 @@ class ClientController extends Controller
         ]);
 
         return redirect()->route('client.dashboard')->with('success', '¡Tu cita ha sido solicitada!');
+    }
+
+    /**
+     * Permite al cliente cancelar una de sus citas.
+     */
+    public function cancel($id)
+    {
+        $userId = Auth::id();
+
+        $appointment = Appointment::find($id);
+
+        if (! $appointment) {
+            return redirect()->route('client.dashboard')->withErrors('Cita no encontrada.');
+        }
+
+        // Verificar que la cita pertenezca al cliente
+        if ($appointment->client_id != $userId) {
+            return redirect()->route('client.dashboard')->withErrors('No tienes permiso para cancelar esta cita.');
+        }
+
+        // Solo permitir cancelar si no está ya cancelada o completada
+        if (in_array($appointment->status, ['cancelled', 'completed'])) {
+            return redirect()->route('client.dashboard')->withErrors('No se puede cancelar esta cita.');
+        }
+
+        $appointment->status = 'cancelled';
+        $appointment->save();
+
+        return redirect()->route('client.dashboard')->with('success', 'Cita cancelada correctamente.');
     }
 }

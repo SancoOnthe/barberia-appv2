@@ -48,7 +48,7 @@
                     </div>
 
                     <div class="flex items-center justify-end mt-4">
-                        <a href="{{ route('admin.panel') }}" class="text-gray-500 mr-4 hover:underline">Cancelar</a>
+                        <a href="{{ route('admin.index') }}" class="text-gray-500 mr-4 hover:underline">Cancelar</a>
                         <x-primary-button>
                             {{ __('Guardar Cambios') }}
                         </x-primary-button>

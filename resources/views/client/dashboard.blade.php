@@ -1,51 +1,104 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Mis Citas
-        </h2>
-    </x-slot>
+@extends('layouts.app')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            
-            <div class="mb-6 flex justify-end">
-                <a href="{{ route('client.appointments.create') }}" class="bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-3 px-6 rounded-lg shadow-lg transform transition hover:scale-105">
-                    📅 Agendar Nueva Cita
-                </a>
-            </div>
+@section('title', 'Mi Dashboard')
+@section('header-title', 'Bienvenido, Cliente')
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                @if($appointments->isEmpty())
-                    <div class="text-center py-10">
-                        <p class="text-gray-500 text-lg">Aún no has visitado nuestra barbería.</p>
-                        <p class="text-gray-400">¡Reserva tu primera cita hoy mismo!</p>
-                    </div>
-                @else
-                    <div class="grid gap-6 lg:grid-cols-2">
-                        @foreach($appointments as $cita)
-                            <div class="border-l-4 {{ $cita->status == 'confirmed' ? 'border-green-500' : ($cita->status == 'pending' ? 'border-yellow-500' : 'border-red-500') }} bg-gray-50 dark:bg-gray-700 rounded p-4 shadow">
-                                <div class="flex justify-between">
-                                    <div>
-                                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ \Carbon\Carbon::parse($cita->appointment_date)->format('d M Y') }}</p>
-                                        <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100">
-                                            {{ \Carbon\Carbon::parse($cita->appointment_date)->format('h:i A') }}
-                                        </h3>
-                                        <p class="mt-2 font-semibold text-indigo-600 dark:text-indigo-400">{{ $cita->service->name }}</p>
-                                        <p class="text-sm text-gray-600 dark:text-gray-300">Barbero: {{ $cita->barber->name ?? 'N/A' }}</p>
-                                    </div>
-                                    <div class="flex flex-col items-end justify-between">
-                                        <span class="px-2 py-1 text-xs font-bold rounded 
-                                            {{ $cita->status == 'confirmed' ? 'bg-green-200 text-green-800' : 'bg-yellow-200 text-yellow-800' }}">
-                                            {{ ucfirst($cita->status) }}
-                                        </span>
-                                        <span class="text-lg font-bold text-gray-700 dark:text-gray-200">${{ $cita->service->price }}</span>
-                                    </div>
-                                </div>
+@section('content')
+<div class="space-y-8">
+    
+    <div class="bg-barber-panel p-8 rounded-xl border border-barber-gold/10 shadow-lg flex justify-between items-center">
+        <div>
+            <h3 class="text-3xl font-bold text-white font-display">
+                ¡Hola, {{ Auth::user()->name }}!
+            </h3>
+            <p class="text-gray-400 mt-2">Gestiona tus próximas citas y revisa tu historial.</p>
+        </div>
+        <a href="{{ route('client.appointments.create') }}" class="btn-barber hidden sm:flex items-center gap-2 px-6 py-3">
+            <i class="bi bi-calendar-plus"></i> Agendar Nueva Cita
+        </a>
+    </div>
+
+    <div class="bg-barber-panel rounded-xl shadow-xl border border-barber-gold/10 overflow-hidden">
+        
+        <div class="p-6 border-b border-gray-800 bg-black/20 flex justify-between items-center">
+            <h3 class="text-lg font-bold text-white font-display uppercase tracking-wide">
+                <i class="bi bi-clock-history text-barber-gold mr-2"></i> Mis Próximas Citas
+            </h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-black/40 text-gray-400 text-xs uppercase font-semibold tracking-wider border-b border-gray-700">
+                        <th class="px-6 py-4">Servicio</th>
+                        <th class="px-6 py-4">Barbero</th>
+                        <th class="px-6 py-4">Fecha y Hora</th>
+                        <th class="px-6 py-4 text-center">Estado</th>
+                        <th class="px-6 py-4 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800 text-sm">
+                    @forelse ($upcomingAppointments as $cita)
+                    <tr class="group hover:bg-white/5 transition-colors duration-200">
+                        <td class="px-6 py-4">
+                            <div class="font-medium text-barber-gold text-base">{{ $cita->service->name ?? 'N/A' }}</div>
+                            <div class="text-xs text-gray-500 mt-0.5">{{ $cita->service->duration_min ?? 0 }} min</div>
+                        </td>
+
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-gray-300">{{ $cita->barber->name ?? 'Cualquiera' }}</span>
                             </div>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
+                        </td>
+
+                        <td class="px-6 py-4">
+                            <div class="text-white font-bold">{{ \Carbon\Carbon::parse($cita->appointment_date)->format('d/m/Y') }}</div>
+                            <div class="text-xs text-gray-500 mt-0.5">{{ \Carbon\Carbon::parse($cita->appointment_date)->format('H:i') }} hrs</div>
+                        </td>
+
+                        <td class="px-6 py-4 text-center">
+                            @php
+                                $statusStyles = [
+                                    'confirmed' => 'bg-green-500/10 text-green-400 border-green-500/20',
+                                    'pending' => 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
+                                    'cancelled' => 'bg-red-500/10 text-red-400 border-red-500/20',
+                                    'completed' => 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+                                ];
+                                $style = $statusStyles[$cita->status] ?? 'bg-gray-700 text-gray-400 border-gray-600';
+                            @endphp
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $style }}">
+                                {{ ucfirst($cita->status) }}
+                            </span>
+                        </td>
+
+                        <td class="px-6 py-4 text-right">
+                            @if($cita->status !== 'cancelled' && \Carbon\Carbon::parse($cita->appointment_date)->isFuture())
+                                <form action="{{ route('client.appointments.cancel', $cita->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="p-2 rounded-lg text-red-500 hover:text-white hover:bg-red-900/30 transition-colors" title="Cancelar Cita" onclick="return confirm('¿Estás seguro de cancelar esta cita?')">
+                                        <i class="bi bi-x-circle"></i> Cancelar
+                                    </button>
+                                </form>
+                            @else
+                                <span class="text-gray-500 text-xs">Finalizado</span>
+                            @endif
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+                            <i class="bi bi-calendar-x text-3xl block mb-3 opacity-20"></i>
+                            <p class="text-white mb-2">No tienes citas programadas.</p>
+                            <a href="{{ route('client.appointments.create') }}" class="text-barber-gold hover:text-white text-sm font-medium">
+                                ¡Reserva tu próxima visita aquí!
+                            </a>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
-</x-app-layout>
+</div>
+@endsection

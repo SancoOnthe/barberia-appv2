@@ -19,6 +19,14 @@ class BarberManagementController extends Controller
     }
 
     /**
+     * Muestra el formulario para crear un nuevo barbero.
+     */
+    public function create()
+    {
+        return view('admin.barbers.create');
+    }
+
+    /**
      * Guarda un nuevo barbero.
      */
     public function store(Request $request)
@@ -84,6 +92,15 @@ class BarberManagementController extends Controller
         $barber->update($data);
 
         return back()->with('success', 'Información del barbero actualizada.');
+    }
+
+    /**
+     * Muestra el formulario de edición para un barbero existente.
+     */
+    public function edit($id)
+    {
+        $barber = User::findOrFail($id);
+        return view('admin.barbers.edit', compact('barber'));
     }
 
     /**

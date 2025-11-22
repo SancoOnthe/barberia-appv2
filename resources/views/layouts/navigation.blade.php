@@ -19,7 +19,7 @@
 
                 @if(Auth::user()->role === 'admin')
                     <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                        <x-nav-link :href="route('admin.panel')" :active="request()->routeIs('admin.panel')">
+                        <x-nav-link :href="route('admin.index')" :active="request()->routeIs('admin.index')">
                             {{ __('Usuarios') }}
                         </x-nav-link>
                         <x-nav-link :href="route('admin.services.index')" :active="request()->routeIs('admin.services.*')">
@@ -102,7 +102,7 @@
             </x-responsive-nav-link>
 			<!-- Nuevo: enlaces responsive para admin -->
             @if(Auth::user()->role === 'admin')
-                <x-responsive-nav-link :href="route('admin.panel')" :active="request()->routeIs('admin.panel')">
+                <x-responsive-nav-link :href="route('admin.index')" :active="request()->routeIs('admin.index')">
                     {{ __('Usuarios') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.services.index')" :active="request()->routeIs('admin.services.*')">

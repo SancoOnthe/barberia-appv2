@@ -1,190 +1,113 @@
 @extends('layouts.admin')
-@section('title', 'Gestión de Servicios')
-@section('header-title', 'Gestión de Servicios')
+
+@section('title', 'Servicios')
+@section('header-title', 'Catálogo de Servicios')
 
 @section('content')
-<div class="admin-content">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="bi bi-scissors"></i> Lista de Servicios</h2>
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#serviceModal" onclick="resetForm()">
-            <i class="bi bi-plus-circle"></i> Nuevo Servicio
-        </button>
-    </div>
-
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle"></i> {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="space-y-6">
+    
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+        <div>
+            <h3 class="text-2xl font-bold text-white font-display uppercase tracking-wide">
+                <i class="bi bi-scissors text-barber-gold mr-2"></i> Lista de Servicios
+            </h3>
+            <p class="text-gray-400 text-sm mt-1">Gestiona los cortes y precios ofrecidos.</p>
         </div>
-    @endif
-
-    <div class="table-responsive">
-        <table class="table admin-table align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Imagen</th>
-                    <th>Nombre</th>
-                    <th>Descripción</th>
-                    <th>Duración</th>
-                    <th>Precio</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($services as $service)
-                <tr>
-                    <td>
-                        @if($service->image)
-                            <img src="{{ asset('storage/' . $service->image) }}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
-                        @else
-                            <div class="bg-secondary rounded d-flex align-items-center justify-content-center text-white" style="width: 50px; height: 50px;">
-                                <i class="bi bi-camera-video-off"></i>
-                            </div>
-                        @endif
-                    </td>
-                    <td class="fw-bold">{{ $service->name }}</td>
-                    <td class="text-muted small">{{ Str::limit($service->description, 50) }}</td>
-                    <td><i class="bi bi-clock"></i> {{ $service->duration_min }} min</td>
-                    <td class="fw-bold text-success">${{ number_format($service->price, 2) }}</td>
-                    <td>
-                        @if($service->activo)
-                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Activo</span>
-                        @else
-                            <span class="badge bg-secondary"><i class="bi bi-slash-circle"></i> Inactivo</span>
-                        @endif
-                    </td>
-                    <td>
-                        <button class="btn btn-sm btn-warning text-white btn-edit" 
-                            data-bs-toggle="modal" data-bs-target="#serviceModal"
-                            data-id="{{ $service->id }}"
-                            data-name="{{ $service->name }}"
-                            data-description="{{ $service->description }}"
-                            data-duration="{{ $service->duration_min }}"
-                            data-price="{{ $service->price }}"
-                            data-activo="{{ $service->activo }}">
-                            <i class="bi bi-pencil"></i>
-                        </button>
-
-                        <form action="{{ route('admin.services.destroy', $service->id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar este servicio permanentemente?');">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
-                        </form>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="7" class="text-center py-4 text-muted">
-                        <i class="bi bi-inbox fs-1"></i>
-                        <p>No hay servicios registrados.</p>
-                    </td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
+        <a href="{{ route('admin.services.create') }}" class="btn-barber flex items-center justify-center gap-2 shadow-lg shadow-barber/20">
+            <i class="bi bi-plus-lg"></i> Nuevo Servicio
+        </a>
     </div>
-</div>
 
-<div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form id="serviceForm" action="{{ route('admin.services.store') }}" method="POST" enctype="multipart/form-data" class="modal-content">
-            @csrf
-            <div id="methodField"></div> 
+    <div class="bg-barber-panel rounded-xl shadow-xl border border-barber-gold/10 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-black/40 text-gray-400 text-xs uppercase font-semibold tracking-wider border-b border-gray-700">
+                        <th class="px-6 py-4">Servicio</th>
+                        <th class="px-6 py-4">Descripción</th>
+                        <th class="px-6 py-4">Detalles</th>
+                        <th class="px-6 py-4 text-center">Estado</th>
+                        <th class="px-6 py-4 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800 text-sm">
+                    @forelse($services as $service)
+                    <tr class="group hover:bg-white/5 transition-colors duration-200">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-4">
+                                <div class="h-12 w-12 rounded-lg overflow-hidden border border-gray-700 bg-gray-800 flex-shrink-0">
+                                    @if($service->image)
+                                        <img src="{{ asset('storage/' . $service->image) }}" alt="{{ $service->name }}" class="h-full w-full object-cover">
+                                    @else
+                                        <div class="h-full w-full flex items-center justify-center text-gray-600">
+                                            <i class="bi bi-scissors"></i>
+                                        </div>
+                                    @endif
+                                </div>
+                                <span class="font-bold text-white text-base font-display tracking-wide">
+                                    {{ $service->name }}
+                                </span>
+                            </div>
+                        </td>
 
-            <div class="modal-header bg-light">
-                <h5 class="modal-title" id="modalTitle">Nuevo Servicio</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label">Nombre del Servicio *</label>
-                    <input type="text" name="name" id="inputName" class="form-control" required placeholder="Ej: Corte Clásico">
-                </div>
-                
-                <div class="mb-3">
-                    <label class="form-label">Descripción</label>
-                    <textarea name="description" id="inputDesc" class="form-control" rows="2" placeholder="Detalles del servicio..."></textarea>
-                </div>
+                        <td class="px-6 py-4">
+                            <p class="text-gray-400 text-xs line-clamp-2 max-w-[250px]">
+                                {{ $service->description ?? 'Sin descripción' }}
+                            </p>
+                        </td>
 
-                <div class="row g-3 mb-3">
-                    <div class="col-6">
-                        <label class="form-label">Duración (min) *</label>
-                        <input type="number" name="duration_min" id="inputDuration" class="form-control" required min="5" value="30">
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Precio ($) *</label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" name="price" id="inputPrice" class="form-control" required min="0" step="0.01" placeholder="0.00">
-                        </div>
-                    </div>
-                </div>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col">
+                                <span class="text-barber-gold font-bold text-lg">
+                                    ${{ number_format($service->price, 0) }}
+                                </span>
+                                <span class="text-xs text-gray-500 flex items-center gap-1">
+                                    <i class="bi bi-clock"></i> {{ $service->duration_min }} min
+                                </span>
+                            </div>
+                        </td>
 
-                <div class="mb-3">
-                    <label class="form-label">Imagen (Opcional)</label>
-                    <input type="file" name="image" class="form-control" accept="image/*">
-                    <small class="text-muted">Deja vacío para mantener la actual (al editar).</small>
-                </div>
+                        <td class="px-6 py-4 text-center">
+                            @if($service->active || $service->activo) {{-- Verificando ambos nombres de columna por si acaso --}}
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20">
+                                    Activo
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-700 text-gray-400 border border-gray-600">
+                                    Inactivo
+                                </span>
+                            @endif
+                        </td>
 
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" name="activo" id="inputActivo" checked>
-                    <label class="form-check-label" for="inputActivo">Servicio Activo (Visible para clientes)</label>
-                </div>
-            </div>
-            
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar Servicio</button>
-            </div>
-        </form>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{{ route('admin.services.edit', $service->id) }}" class="p-2 rounded-lg text-blue-400 hover:text-white hover:bg-blue-900/30 transition-colors" title="Editar">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                
+                                <form action="{{ route('admin.services.destroy', $service->id) }}" method="POST" class="inline" onsubmit="return confirm('¿Estás seguro de eliminar este servicio?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-2 rounded-lg text-red-500 hover:text-white hover:bg-red-900/30 transition-colors" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <i class="bi bi-inbox text-4xl mb-2 opacity-30"></i>
+                                <p>No hay servicios registrados aún.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    // Lógica para reutilizar el Modal (Crear vs Editar)
-    const modalElement = document.getElementById('serviceModal');
-    const form = document.getElementById('serviceForm');
-    const modalTitle = document.getElementById('modalTitle');
-    const methodField = document.getElementById('methodField');
-
-    // Inputs
-    const inputName = document.getElementById('inputName');
-    const inputDesc = document.getElementById('inputDesc');
-    const inputDuration = document.getElementById('inputDuration');
-    const inputPrice = document.getElementById('inputPrice');
-    const inputActivo = document.getElementById('inputActivo');
-
-    // Resetear form al abrir para "Nuevo"
-    function resetForm() {
-        form.action = "{{ route('admin.services.store') }}";
-        methodField.innerHTML = ''; // Quitar @method('PUT')
-        form.reset();
-        modalTitle.textContent = "Nuevo Servicio";
-        inputActivo.checked = true;
-    }
-
-    // Rellenar datos al hacer clic en "Editar"
-    document.querySelectorAll('.btn-edit').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const id = this.dataset.id;
-            
-            // Cambiar URL del action y Título
-            form.action = `/admin/services/${id}`;
-            modalTitle.textContent = "Editar Servicio";
-            
-            // Inyectar directiva PUT oculta
-            methodField.innerHTML = '<input type="hidden" name="_method" value="PUT">';
-
-            // Rellenar campos
-            inputName.value = this.dataset.name;
-            inputDesc.value = this.dataset.description;
-            inputDuration.value = this.dataset.duration;
-            inputPrice.value = this.dataset.price;
-            inputActivo.checked = (this.dataset.activo == "1" || this.dataset.activo == "true");
-        });
-    });
-</script>
-@endpush

@@ -107,7 +107,7 @@ class AdminController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        return redirect()->route('admin.panel')->with('success', 'Barbero registrado exitosamente.');
+        return redirect()->route('admin.index')->with('success', 'Barbero registrado exitosamente.');
     }
 
     // 3. Mostrar formulario de edición
@@ -144,7 +144,7 @@ class AdminController extends Controller
 
         $user->update($data);
 
-        return redirect()->route('admin.panel')->with('success', 'Usuario actualizado correctamente.');
+        return redirect()->route('admin.index')->with('success', 'Usuario actualizado correctamente.');
     }
 
     // 5. Eliminar usuario
@@ -161,6 +161,6 @@ class AdminController extends Controller
         // pero por ahora solo borramos al usuario.
         $user->delete();
 
-        return redirect()->route('admin.panel')->with('success', 'Usuario eliminado del sistema.');
+        return redirect()->route('admin.index')->with('success', 'Usuario eliminado del sistema.');
     }
 }

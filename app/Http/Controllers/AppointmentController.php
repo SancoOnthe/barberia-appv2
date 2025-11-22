@@ -61,4 +61,63 @@ class AppointmentController extends Controller
 
         return redirect()->route('admin.appointments.index')->with('success', 'Cita agendada.');
     }
+
+    // Muestra el formulario de edición
+    public function edit($id)
+    {
+        $appointment = Appointment::findOrFail($id);
+        $barbers = User::where('role', 'barber')->get();
+        $clients = User::where('role', 'client')->orWhereNull('role')->get();
+        $services = Service::all();
+
+        return view('admin.appointments.edit', compact('appointment', 'barbers', 'clients', 'services'));
+    }
+
+    // Guarda los cambios de la edición
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'barber_id' => 'required',
+            'client_id' => 'required',
+            'service_id' => 'required',
+            'appointment_date' => 'required|date',
+            'status' => 'required'
+        ]);
+
+        $appointment = Appointment::findOrFail($id);
+        $service = Service::find($request->service_id);
+        
+        // Recalculamos la hora fin por si cambió el servicio o la fecha
+        $startTime = Carbon::parse($request->appointment_date);
+        $endTime = $startTime->copy()->addMinutes($service->duration_min);
+
+        $appointment->update([
+            'barber_id' => $request->barber_id,
+            'client_id' => $request->client_id,
+            'service_id' => $request->service_id,
+            'appointment_date' => $startTime,
+            'end_time' => $endTime,
+            'status' => $request->status,
+        ]);
+
+        return redirect()->route('admin.appointments.index')->with('success', 'Cita actualizada correctamente.');
+    }
+
+    // Acción rápida para CANCELAR (Cambia estado, no borra)
+    public function cancel($id)
+    {
+        $appointment = Appointment::findOrFail($id);
+        $appointment->update(['status' => 'cancelled']);
+
+        return back()->with('success', 'La cita ha sido cancelada.');
+    }
+
+    // ELIMINAR definitivamente de la base de datos
+    public function destroy($id)
+    {
+        $appointment = Appointment::findOrFail($id);
+        $appointment->delete();
+
+        return back()->with('success', 'Cita eliminada del sistema.');
+    }
 }

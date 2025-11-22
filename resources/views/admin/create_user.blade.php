@@ -39,7 +39,7 @@
                     </div>
 
                     <div class="flex items-center justify-end mt-4">
-                        <a href="{{ route('admin.panel') }}" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 mr-4">Cancelar</a>
+                        <a href="{{ route('admin.index') }}" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 mr-4">Cancelar</a>
                         
                         <x-primary-button class="ms-4">
                             {{ __('Registrar Barbero') }}

@@ -32,7 +32,7 @@ class AuthenticatedSessionController extends Controller
         $role = Auth::user()->role;
 
         if ($role === 'admin') {
-            return redirect()->route('admin.panel');
+            return redirect()->route('admin.index');
         } elseif ($role === 'barber') {
             return redirect()->route('barber.agenda');
         }
